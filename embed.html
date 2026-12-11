@@ -708,7 +708,7 @@ build(); resize(); setView('over',true);
   let locked=true;
   const anc=(()=>{ try{ const o=location.ancestorOrigins; if(o&&o.length) return Array.from(o); }catch(_){} return document.referrer?[new URL(document.referrer).origin]:[]; })();
   const onHI=anc.some(o=>/(^|\.)henrysimprovements\.com$|henrysimprovements-website\.pages\.dev$/.test(new URL(o).hostname));
-  const BUY='https://www.henrysimprovements.com/checkout?item=design-diy&room=deck';
+  const BUY='https://www.henrysimprovements.com/order-3d-design-nj'; // offer page (Javier 12/11)
   const b64u=t=>{ t=String(t).replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; return Uint8Array.from(atob(t),c=>c.charCodeAt(0)); };
   async function ok(tok){ try{ const [p,s]=String(tok).split('.'); if(!p||!s) return false;
     const k=await crypto.subtle.importKey('jwk',KEY,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
@@ -737,15 +737,15 @@ build(); resize(); setView('over',true);
   document.head.appendChild(st);
   root.classList.add('dklock');
   const w=document.createElement('div'); w.className='dk-wm'; w.setAttribute('aria-hidden','true'); stage.appendChild(w);
-  const bar=document.createElement('div'); bar.className='dk-bar'; bar.innerHTML='Free preview'+(onHI?` <a href="${BUY}" target="_top">Unlock full design</a>`:''); stage.appendChild(bar);
+  const bar=document.createElement('div'); bar.className='dk-bar'; bar.innerHTML='Free preview'+(onHI?` <a href="${BUY}" target="_top">Learn More</a>`:''); stage.appendChild(bar);
   const more=document.createElement('p'); more.className='dk-more';
-  more.innerHTML='The framing plan, measurements and full materials list come with the full design.'+(onHI?` <a href="${BUY}" target="_top">Unlock it</a>`:'');
+  more.innerHTML='The framing plan, measurements and full materials list come with the full design.'+(onHI?` <a href="${BUY}" target="_top">Learn more</a>`:'');
   const sp=document.querySelector('.sp-row'); if(sp) sp.parentNode.insertBefore(more,sp);
   const foot=document.querySelector('.foot'), footFull=foot?foot.textContent:'';
   if(foot) foot.textContent='Sample deck. Colors on screen are close, not exact, so see real Trex samples before you order. Your design is drawn to your yard’s real measurements.';
   let nt, note;
   function say(what){ if(!note){ note=document.createElement('div'); note.className='dk-note'; note.setAttribute('role','status'); stage.appendChild(note); }
-    note.innerHTML=`${what} is part of the full design.${onHI?` <a href="${BUY}" target="_top">Unlock it</a>`:''}`; note.hidden=false; clearTimeout(nt); nt=setTimeout(()=>note.hidden=true,4200); }
+    note.innerHTML=`${what} is part of the full design.${onHI?` <a href="${BUY}" target="_top">Learn more</a>`:''}`; note.hidden=false; clearTimeout(nt); nt=setTimeout(()=>note.hidden=true,4200); }
   function marks(){ if(!locked) return;
     const cards=Array.from(document.querySelectorAll('#opts .card')); cards.forEach((c,i)=>c.classList.toggle('dk-lk',i>=OPEN&&c.getAttribute('aria-pressed')!=='true'));
     document.querySelectorAll('.style-btn').forEach((b,i)=>b.classList.toggle('dk-lk',i>0)); }
