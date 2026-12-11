@@ -700,7 +700,9 @@ build(); resize(); setView('over',true);
 /* Javier 12/11/2026: free preview until the design is paid for.
    Preview = only the first few finishes in each list (the rest show a lock), no framing plan, no
    top-down plan view, no measurements or materials list, no "Copy my selections", a light PREVIEW
-   watermark, no right-click / print. A paid unlock arrives from the website as a signed token and
+   watermark, no right-click / print. Preview cards are plain unnamed colors (no Trex product or color
+   names), and the Framing camera view is locked too. The HENRY'S IMPROVEMENTS watermark and the
+   Powered by SketchPermit badge stay on after it is paid. A paid unlock arrives from the website as a signed token and
    is checked here with the public key (nothing secret in this file). */
 (function(){
   const KEY={"kty":"EC","crv":"P-256","x":"pTJbzi9f5TyOcA63KMpyJxWfuWdW_lSUjtDyfNHmCYI","y":"p_BwMOFIQKx-_zlS5zke5bvTYesjULpYRGCEvkaUPw0"};
@@ -714,11 +716,18 @@ build(); resize(); setView('over',true);
     const k=await crypto.subtle.importKey('jwk',KEY,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
     if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(s),new TextEncoder().encode(p))) return false;
     const d=JSON.parse(new TextDecoder().decode(b64u(p))); return d.v===1&&(d.s==='deck'||d.s==='all')&&d.exp*1000>Date.now(); }catch(_){ return false; } }
-  const wm=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="210"><text x="30" y="125" transform="rotate(-22 170 105)" font-family="Fira Sans,Arial" font-size="16" font-weight="700" letter-spacing="4" fill="rgba(255,255,255,0.14)">PREVIEW${onHI?' · HENRY’S IMPROVEMENTS':''}</text></svg>`);
+  /* 12/11 follow-up: the HENRY'S IMPROVEMENTS watermark stays on every view, paid or not; PREVIEW is added until it is paid */
+  const wmSvg=t=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="210"><text x="170" y="112" text-anchor="middle" transform="rotate(-22 170 105)" font-family="Fira Sans,Arial" font-size="16" font-weight="700" letter-spacing="4" fill="rgba(255,255,255,0.14)">${t}</text></svg>`)+'")';
+  const WM_PAID=wmSvg('HENRY’S IMPROVEMENTS'), WM_PREVIEW=wmSvg('PREVIEW · HENRY’S IMPROVEMENTS');
   const lockSvg=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="#000"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>');
   const st=document.createElement('style'); st.textContent=`
-  .dk-wm{display:none;position:absolute;inset:0;z-index:4;pointer-events:none;background-image:url("data:image/svg+xml,${wm}")}
-  html.dklock .dk-wm{display:block}
+  .dk-wm{position:absolute;inset:0;z-index:4;pointer-events:none;background-image:${WM_PAID};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.dklock .dk-wm{background-image:${WM_PREVIEW}}
+  .dk-sp{position:absolute;z-index:6;right:12px;bottom:12px;display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:50px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:.68rem;font-weight:600;letter-spacing:.04em}
+  .dk-sp span{opacity:.75;font-weight:400} .dk-sp:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  /* preview shows plain, unnamed colors only: no brand, product line or color names */
+  html.dklock #opts .card .nm,html.dklock #opts .card .sub,html.dklock #opts .grp,html.dklock #opts .p-note,html.dklock .suppliers,html.dklock .stage .badge,html.dklock #p-mix,html.dklock #s-mood{display:none}
+  html.dklock [data-view="under"]{opacity:.45}
   .dk-bar{display:none;position:absolute;z-index:6;left:50%;top:14px;transform:translateX(-50%);align-items:center;gap:10px;white-space:nowrap;padding:6px 6px 6px 14px;border-radius:50px;
     background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.3);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
   html.dklock .dk-bar{display:flex}
@@ -732,32 +741,34 @@ build(); resize(); setView('over',true);
   html.dklock .dk-more{display:block}
   .dk-note{position:absolute;z-index:20;left:50%;bottom:64px;transform:translateX(-50%);max-width:min(92vw,400px);padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.3);color:#e2e8f0;font-size:.85rem;text-align:center}
   .dk-note a{color:#fff;font-weight:700}
-  @media (max-width:600px){ .dk-bar{top:auto;bottom:12px} .dk-note{bottom:56px} }
+  @media (max-width:600px){ .dk-bar{top:auto;bottom:12px} .dk-note{bottom:56px} .dk-sp{top:12px;right:12px;bottom:auto} }
   @media print{ html.dklock body{display:none!important} }`;
   document.head.appendChild(st);
   root.classList.add('dklock');
   const w=document.createElement('div'); w.className='dk-wm'; w.setAttribute('aria-hidden','true'); stage.appendChild(w);
+  const spb=document.createElement('a'); spb.className='dk-sp'; spb.href='https://sketchpermit.com/?utm_source=deck-designer&utm_medium=embed'; spb.target='_blank'; spb.rel='noopener';
+  spb.setAttribute('aria-label','Powered by SketchPermit. Opens sketchpermit.com in a new tab'); spb.innerHTML='<span>Powered by</span><b>SketchPermit</b>'; stage.appendChild(spb);
   const bar=document.createElement('div'); bar.className='dk-bar'; bar.innerHTML='Free preview'+(onHI?` <a href="${BUY}" target="_top">Unlock full design</a>`:''); stage.appendChild(bar);
   const more=document.createElement('p'); more.className='dk-more';
   more.innerHTML='The framing plan, measurements and full materials list come with the full design.'+(onHI?` <a href="${BUY}" target="_top">Unlock it</a>`:'');
   const sp=document.querySelector('.sp-row'); if(sp) sp.parentNode.insertBefore(more,sp);
   const foot=document.querySelector('.foot'), footFull=foot?foot.textContent:'';
-  if(foot) foot.textContent='Sample deck. Colors on screen are close, not exact, so see real Trex samples before you order. Your design is drawn to your yard’s real measurements.';
+  if(foot) foot.textContent='Sample deck. Colors on screen are close, not exact, so see real samples before you order. Your design is drawn to your yard’s real measurements.';
   let nt, note;
   function say(what){ if(!note){ note=document.createElement('div'); note.className='dk-note'; note.setAttribute('role','status'); stage.appendChild(note); }
     note.innerHTML=`${what} is part of the full design.${onHI?` <a href="${BUY}" target="_top">Unlock it</a>`:''}`; note.hidden=false; clearTimeout(nt); nt=setTimeout(()=>note.hidden=true,4200); }
   function marks(){ if(!locked) return;
-    const cards=Array.from(document.querySelectorAll('#opts .card')); cards.forEach((c,i)=>c.classList.toggle('dk-lk',i>=OPEN&&c.getAttribute('aria-pressed')!=='true'));
+    const cards=Array.from(document.querySelectorAll('#opts .card')); cards.forEach((c,i)=>{ c.classList.toggle('dk-lk',i>=OPEN&&c.getAttribute('aria-pressed')!=='true'); c.setAttribute('aria-label','Plain finish '+(i+1)+(c.classList.contains('dk-lk')?' (full design only)':'')); });
     document.querySelectorAll('.style-btn').forEach((b,i)=>b.classList.toggle('dk-lk',i>0)); }
   new MutationObserver(marks).observe(document.getElementById('opts'),{childList:true}); marks();
   document.addEventListener('click',e=>{ if(!locked) return; const b=e.target.closest&&e.target.closest('button'); if(!b) return;
     let what='';
-    if(b.id==='m-plan') what='The framing plan'; else if(b.dataset.view==='top') what='The top-down plan view';
+    if(b.id==='m-plan') what='The framing plan'; else if(b.dataset.view==='top') what='The top-down plan view'; else if(b.dataset.view==='under') what='The framing view';
     else if(b.classList.contains('dk-lk')) what=b.classList.contains('style-btn')?'This style':'This finish'; else if(b.id==='p-copy') what='Your selections list';
     if(what){ e.preventDefault(); e.stopImmediatePropagation(); say(what); } },true);
   document.addEventListener('contextmenu',e=>{ if(locked) e.preventDefault(); },true);
   document.addEventListener('keydown',e=>{ const k=(e.key||'').toLowerCase(); if(locked&&(e.ctrlKey||e.metaKey)&&(k==='s'||k==='p')) e.preventDefault(); },true);
-  function unlock(){ if(!locked) return; locked=false; root.classList.remove('dklock'); document.querySelectorAll('.dk-lk').forEach(x=>x.classList.remove('dk-lk'));
+  function unlock(){ if(!locked) return; locked=false; root.classList.remove('dklock'); document.querySelectorAll('.dk-lk').forEach(x=>x.classList.remove('dk-lk')); document.querySelectorAll('#opts .card[aria-label]').forEach(x=>x.removeAttribute('aria-label'));
     if(foot) foot.textContent=footFull; if(note) note.hidden=true; try{ parent.postMessage({hiDesignUnlocked:'deck'},'*'); }catch(_){} }
   async function tryTok(t){ if(locked&&t&&await ok(t)) unlock(); }
   window.addEventListener('message',e=>{ if(e.source===parent&&e.data&&typeof e.data.hiUnlock==='string') tryTok(e.data.hiUnlock); });
