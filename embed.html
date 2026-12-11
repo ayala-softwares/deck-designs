@@ -771,7 +771,12 @@ build(); resize(); setView('over',true);
   function unlock(){ if(!locked) return; locked=false; root.classList.remove('dklock'); document.querySelectorAll('.dk-lk').forEach(x=>x.classList.remove('dk-lk'));
     if(foot) foot.textContent=footFull; if(note) note.hidden=true; try{ parent.postMessage({hiDesignUnlocked:'deck'},'*'); }catch(_){} }
   async function tryTok(t){ await cfgReady; if(locked&&t&&await ok(t)) unlock(); }
-  function refresh(){ const p=cfg&&cfg.prices&&cfg.prices.deck; bar.innerHTML='Free preview'+link(p?`Unlock full design · $${Math.round(p/100)}`:'Unlock full design');
+  /* Contractor branding (Javier 12/11/2026): their background color and company logo, set in SketchPermit > Menu > Designers. */
+  function brandUi(){ if(!cfg) return; const bg=/^#[0-9a-f]{6}$/i.test(cfg.bg||'')?cfg.bg:null;
+    if(bg){ root.style.setProperty('--bg',bg); const dz=document.querySelector('.dz'); if(dz) dz.style.background=bg; }
+    if(cfg.logo&&/^data:image\/(png|jpeg|webp);base64,/.test(cfg.logo)&&!document.getElementById('spLogo')){ const st=document.querySelector('.stage')||document.body, i=new Image();
+      i.id='spLogo'; i.alt=cfg.brand||''; i.src=cfg.logo; i.style.cssText='position:absolute;left:14px;bottom:14px;z-index:6;max-height:44px;max-width:160px;object-fit:contain;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none'; st.appendChild(i); } }
+  function refresh(){ brandUi(); const p=cfg&&cfg.prices&&cfg.prices.deck; bar.innerHTML='Free preview'+link(p?`Unlock full design · $${Math.round(p/100)}`:'Unlock full design');
     more.innerHTML='The framing plan, measurements and full materials list come with the full design.'+link('Unlock it');
     if(cfg&&cfg.brand){ const n=String(cfg.brand).toUpperCase().replace(/[<>&"]/g,''); w.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300"><text x="30" y="170" transform="rotate(-22 280 150)" font-family="Fira Sans,Arial" font-size="16" font-weight="700" letter-spacing="4" fill="rgba(255,255,255,0.14)">PREVIEW · ${n}</text></svg>`)}")`; } }
   window.addEventListener('message',e=>{ if(e.source!==parent||!e.data) return;
