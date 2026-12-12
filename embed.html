@@ -134,6 +134,23 @@ html,body{background:var(--bg);color:var(--ink);margin:0;font-family:var(--f);-w
 .brand{font-weight:800;font-size:.84rem;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
 </style>
+<script>/* ?mode= (Javier 12/11/2026): view = look-only preview (spin only, no tools, no logos);
+   full = everything open with the owner's copyright watermark (?wm=Your Company); none = paid-unlock preview. */
+(function(){ var m=new URLSearchParams(location.search).get('mode'); window.DK_MODE=(m==='view'||m==='full')?m:'lock';
+  if(window.DK_MODE!=='lock') document.documentElement.classList.add('dk'+window.DK_MODE); })();</script>
+<style>
+/* 12/11 Javier: the deck fades out softly at the edges instead of cutting off */
+.stage canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+html.dkview,html.dkview body{background:#050608;overflow:hidden;height:100%}
+html.dkview .dz{max-width:none;border:0;border-radius:0;height:100vh}
+html.dkview .dz>*:not(.app),html.dkview .panel,html.dkview .ctrl,html.dkview .stage>*:not(canvas){display:none!important}
+html.dkview .app{display:block;height:100%} html.dkview .viewer{height:100%}
+html.dkview .stage{aspect-ratio:auto;height:100vh}
+html.dkfull .picks-bar a.btn.solid{display:none}
+.dk-brand{position:absolute;inset:0;z-index:4;pointer-events:none}
+.dk-copy{text-shadow:0 1px 3px #000;position:absolute;z-index:5;left:16px;top:58px;max-width:60%;color:rgba(255,255,255,.7);font-size:.66rem;font-weight:600;letter-spacing:.04em;pointer-events:none}
+@media print{ html.dkfull body{display:none!important} }
+</style>
 </head><body>
 <div class="dz" id="dz">
   <div class="tabs" role="group" aria-label="Choose a style">
@@ -706,6 +723,16 @@ build(); resize(); setView('over',true);
   const KEY={"kty":"EC","crv":"P-256","x":"pTJbzi9f5TyOcA63KMpyJxWfuWdW_lSUjtDyfNHmCYI","y":"p_BwMOFIQKx-_zlS5zke5bvTYesjULpYRGCEvkaUPw0"};
   const OPEN=3, root=document.documentElement, stage=document.getElementById('stage');
   let locked=true;
+  if(window.DK_MODE==='full'){                       // copyright watermark of the company that embeds it
+    const W=(new URLSearchParams(location.search).get('wm')||'').replace(/[<>&"]/g,'').slice(0,40);
+    if(W){ const t='© '+W.toUpperCase();
+      const svg=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="380" height="230"><text x="30" y="135" transform="rotate(-22 190 115)" font-family="Fira Sans,Arial" font-size="16" font-weight="700" letter-spacing="3" fill="#fff" fill-opacity=".1">${t}</text></svg>`);
+      const b=document.createElement('div'); b.className='dk-brand'; b.setAttribute('aria-hidden','true'); b.style.backgroundImage=`url("data:image/svg+xml,${svg}")`; stage.appendChild(b);
+      const c=document.createElement('div'); c.className='dk-copy'; c.textContent=`© ${new Date().getFullYear()} ${W}. Design protected by copyright.`; stage.appendChild(c); }
+    document.addEventListener('contextmenu',e=>e.preventDefault(),true);
+    document.addEventListener('keydown',e=>{ const k=(e.key||'').toLowerCase(); if((e.ctrlKey||e.metaKey)&&(k==='s'||k==='p')) e.preventDefault(); },true);
+  }
+  if(window.DK_MODE!=='lock') return;
   const anc=(()=>{ try{ const o=location.ancestorOrigins; if(o&&o.length) return Array.from(o); }catch(_){} return document.referrer?[new URL(document.referrer).origin]:[]; })();
   const onHI=anc.some(o=>/(^|\.)henrysimprovements\.com$|henrysimprovements-website\.pages\.dev$/.test(new URL(o).hostname));
   const BUY='https://www.henrysimprovements.com/order-3d-design-nj'; // offer page (Javier 12/11)
