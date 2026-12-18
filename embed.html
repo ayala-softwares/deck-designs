@@ -141,11 +141,11 @@ html,body{background:var(--bg);color:var(--ink);margin:0;font-family:var(--f);-w
 <style>
 /* 12/11 Javier: the deck fades out softly at the edges instead of cutting off */
 .stage canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
-html.dkview,html.dkview body{background:#050608;overflow:hidden;height:100%}
-html.dkview .dz{max-width:none;border:0;border-radius:0;height:100vh}
+html.dkview,html.dkview body{background:#050608;overflow:hidden;height:100%;margin:0}
+html.dkview .dz{max-width:none;border:0;border-radius:0;height:100%}
 html.dkview .dz>*:not(.app),html.dkview .panel,html.dkview .ctrl,html.dkview .stage>*:not(canvas){display:none!important}
 html.dkview .app{display:block;height:100%} html.dkview .viewer{height:100%}
-html.dkview .stage{aspect-ratio:auto;height:100vh}
+html.dkview .stage{aspect-ratio:auto;height:100%}
 html.dkfull .picks-bar a.btn.solid{display:none}
 .dk-brand{position:absolute;inset:0;z-index:4;pointer-events:none}
 .dk-copy{text-shadow:0 1px 3px #000;position:absolute;z-index:5;left:16px;top:58px;max-width:60%;color:rgba(255,255,255,.7);font-size:.66rem;font-weight:600;letter-spacing:.04em;pointer-events:none}
@@ -330,6 +330,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(40,16/10,2,4000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.dampingFactor=0.08; controls.maxPolarAngle=Math.PI*0.49; controls.minDistance=80; controls.maxDistance=900;
+if(window.DK_MODE==='view'){ controls.enableZoom=false; controls.enablePan=false; }   // look-only preview: spin, never zoom, page scroll passes through
 
 scene.add(new THREE.HemisphereLight(0xfffaf0,0x6d6a60,0.6));
 const sun=new THREE.DirectionalLight(0xfff1dc,0.85); sun.position.set(-160,320,300); sun.castShadow=true;
@@ -688,7 +689,9 @@ document.getElementById('p-copy').addEventListener('click',async e=>{ const b=e.
   try{ await navigator.clipboard.writeText(t); ok=true; }catch(err){ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove(); }catch(e2){} }
   b.textContent=ok?'Copied. Paste it in your quote request':'Copy did not work on this browser'; setTimeout(()=>b.textContent='Copy my selections',3200); });
 renderCats();
-function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+let sizeW=0, sizeH=0;
+function resize(){ const w=stage.clientWidth, h=stage.clientHeight; if(w<2||h<2||(w===sizeW&&h===sizeH)) return; sizeW=w; sizeH=h;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 build(); resize(); setView('over',true);
 (function loop(now){ requestAnimationFrame(loop); if(anim) anim(now); controls.update(); renderer.render(scene,camera); })(performance.now());
@@ -701,7 +704,9 @@ build(); resize(); setView('over',true);
   function mode(plan){ layer.hidden=!plan; views.hidden=plan; m3.setAttribute('aria-pressed',!plan); mp.setAttribute('aria-pressed',plan); post(); }
   m3.addEventListener('click',()=>mode(false)); mp.addEventListener('click',()=>mode(true));
   // tell the parent page how tall this is, so the embed never needs its own scrollbar
-  function post(){ try{ parent.postMessage({hiDeckDesigner:true,height:document.getElementById('dz').offsetHeight+2},'*'); }catch(e){} }
+  let lastH=0;
+  function post(){ if(window.DK_MODE!=='lock') return; const h=document.getElementById('dz').offsetHeight+2; if(h===lastH) return; lastH=h;
+    try{ parent.postMessage({hiDeckDesigner:true,height:h},'*'); }catch(e){} }
   new ResizeObserver(post).observe(document.getElementById('dz'));
   document.querySelectorAll('.style-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(post,50)));
   post();
