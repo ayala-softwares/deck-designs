@@ -136,7 +136,15 @@ html,body{background:var(--bg);color:var(--ink);margin:0;font-family:var(--f);-w
 </style>
 <script>/* ?mode= (Javier 12/11/2026): view = look-only preview (spin only, no tools, no logos);
    full = everything open with the owner's copyright watermark (?wm=Your Company); none = paid-unlock preview. */
-(function(){ var m=new URLSearchParams(location.search).get('mode'); window.DK_MODE=(m==='view'||m==='full')?m:'lock';
+/* Javier 12/18/2026: ?mode=full only works on the website that owns it. Before, anyone could add mode=full to the
+   address (or open this page on its own) and get the full design for free. Anywhere else it falls back to the locked preview. */
+(function(){ var m=new URLSearchParams(location.search).get('mode'), anc=[], framed=true;
+  try{ var o=location.ancestorOrigins; if(o&&o.length) anc=Array.from(o); else if(document.referrer) anc=[new URL(document.referrer).origin]; }catch(e){}
+  try{ framed=window.top!==window; }catch(e){}
+  var host=function(u){ try{ return new URL(u).hostname; }catch(e){ return ''; } };
+  var SITES=/(^|\.)henrysimprovements\.com$|(^|\.)henrysimprovements-website\.pages\.dev$|^localhost$|^127\.0\.0\.1$/;
+  var fullOk=framed&&anc.length>0&&anc.every(function(u){ return SITES.test(host(u)); });
+  window.DK_MODE=m==='view'?'view':(m==='full'&&fullOk)?'full':'lock';
   if(window.DK_MODE!=='lock') document.documentElement.classList.add('dk'+window.DK_MODE); })();</script>
 <style>
 /* 12/11 Javier: the deck fades out softly at the edges instead of cutting off */
